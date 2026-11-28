@@ -31,6 +31,10 @@ The hub-context baseline is registered before integration sinks even when the hu
 disabled. Comms retains lite-mode integration prerequisites. `AddBackgroundFeatures` adds the
 supervisor after all role registrations, including the optional hub-sink worker.
 
+[MCP composition](AppHost.Mcp.cs) directly registers and maps the stateless endpoint. The backend
+[tool catalogue](../CasCap.Backend/Services/HausMcpToolCatalog.cs) supplies feature-selected tool and
+prompt sets without owning a second server or transport registration.
+
 ### Feature Flag Registration
 
 Each feature name activates a distinct set of services at DI registration time. At runtime, the non-generic `FeatureFlagBgService` matches each [`IBgFeature.FeatureName`](https://github.com/f2calv/CasCap.Common/blob/main/src/CasCap.Common.Abstractions/Abstractions/IBgFeature.cs) string against the enabled features set:

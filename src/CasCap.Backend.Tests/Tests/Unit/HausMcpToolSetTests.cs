@@ -1,5 +1,4 @@
 using CasCap.Attributes;
-using CasCap.Extensions;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 using System.Reflection;
@@ -10,7 +9,7 @@ namespace CasCap.Tests.Unit;
 [Trait("Category", "Mcp")]
 public sealed class HausMcpToolSetTests
 {
-    private static readonly Assembly BackendAssembly = typeof(HausMcpServiceCollectionExtensions).Assembly;
+    private static readonly Assembly BackendAssembly = typeof(HausMcpToolCatalog).Assembly;
 
     [Fact]
     public void AllToolSets_CatalogueEveryToolTypeOnce()
@@ -20,7 +19,7 @@ public sealed class HausMcpToolSetTests
             .Append(typeof(MessagingMcpQueryService))
             .OrderBy(type => type.Name, StringComparer.Ordinal);
 
-        var catalogued = HausMcpServiceCollectionExtensions.AllToolSets
+        var catalogued = HausMcpToolCatalog.AllToolSets
             .Select(set => set.ToolType)
             .OrderBy(type => type.Name, StringComparer.Ordinal);
 
@@ -34,7 +33,7 @@ public sealed class HausMcpToolSetTests
             .Where(type => type.GetCustomAttribute<McpServerPromptTypeAttribute>() is not null)
             .OrderBy(type => type.Name, StringComparer.Ordinal);
 
-        var catalogued = HausMcpServiceCollectionExtensions.AllToolSets
+        var catalogued = HausMcpToolCatalog.AllToolSets
             .SelectMany(set => set.PromptTypes)
             .OrderBy(type => type.Name, StringComparer.Ordinal);
 
@@ -110,14 +109,14 @@ public sealed class HausMcpToolSetTests
             .GetCustomAttribute<RequiresApprovalAttribute>());
 
     private static IEnumerable<(string Name, ToolAnnotations? Annotations)> GetAnnotations() =>
-        HausMcpServiceCollectionExtensions.AllToolSets
+        HausMcpToolCatalog.AllToolSets
             .SelectMany(set => set.ToolType.GetMethods(BindingFlags.Public | BindingFlags.Instance))
             .Where(method => method.GetCustomAttribute<McpServerToolAttribute>() is not null)
             .Select(method => McpServerTool.Create(method, _ => null!).ProtocolTool)
             .Select(tool => (tool.Name, tool.Annotations));
 
     private static string[] GetToolTypes(string feature) =>
-        [.. HausMcpServiceCollectionExtensions
+        [.. HausMcpToolCatalog
             .GetToolSets(new HashSet<string>([feature], StringComparer.OrdinalIgnoreCase))
             .Select(set => set.ToolType.Name)
             .Order(StringComparer.Ordinal)];

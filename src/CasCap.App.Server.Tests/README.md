@@ -25,6 +25,7 @@ Backend services, domain behavior, MCP contracts, and agent evaluation live in
 | `HealthTests` | 4 | 7 | Integration | Health, liveness, readiness, and startup endpoints |
 | `HostStartupConfigurationTests` | 2 | 3 | Integration | Options binding, Key Vault disablement, feature-gated DDns controller discovery, and safe core DI services |
 | `McpAuthenticationTests` | 2 | 2 | Integration | Anonymous rejection and Basic-authenticated MCP endpoint access |
+| `McpHostCompositionTests` | 2 | 3 | Integration | Isolated AppHost MCP authentication, feature-selected discovery and fake-backed invocation, without Redis |
 | `MieleApiContractTests` | 11 | 59 | Integration | Typed bodies, HTTP outcomes, validation, cancellation, no command replay, sanitized failures, disposal, and generated Swagger using fake HTTP |
 | `MieleClientFailureTests` | 2 | 7 | Device Commands | Real Polly timeout/circuit exception translation and requested cancellation through an offline handler |
 | `MieleMcpContractTests` | 3 | 24 | Integration | SDK-generated input schemas, nine facade cancellation paths, and boolean command outcomes using the fake provider |
@@ -32,7 +33,7 @@ Backend services, domain behavior, MCP contracts, and agent evaluation live in
 | `UbiquitiApiContractTests` | 4 | 11 | Integration | GET/POST webhooks, optional bodies, validation, request cancellation, and generated Swagger |
 | `UbiquitiQueryServiceTests` | 7 | 21 | Webhook Parsing | Detection types, thumbnails/timestamps, camera selection, sink failures, and cancellation using in-memory sinks |
 | `WebApiContractTests` | 4 | 8 | Integration | String-enum JSON output/input, validation Problem Details, and generated Swagger schemas |
-| Total | 66 | 217 | | Source-declared, including skipped cases |
+| Total | 68 | 220 | | Source-declared, including skipped cases |
 
 ## Trait Categories
 
@@ -64,7 +65,9 @@ in-process host tests and must not be assumed to mean live-device access.
 
 The Miele fixture replaces the named client's primary handler while retaining its configured
 resilience pipeline. No appliance is contacted. MCP coverage here verifies SDK-generated schemas
-and facade calls, not a complete MCP initialization/discovery/invocation protocol exchange.
+and facade calls. `McpHostCompositionTests` separately exercises actual AppHost initialization,
+feature-selected discovery and invocation over an in-process HTTP transport, with synthetic Basic
+credentials and the fake Miele handler. It does not invoke the Redis-dependent root bootstrap.
 The separate `MieleClientFailureTests` are self-contained unit cases: their handler throws actual
 Polly timeout and circuit-breaker exception types, without starting a host or contacting a provider.
 
@@ -91,6 +94,7 @@ CasCap.App.Server.Tests/
 │   │   ├── HealthTests.cs
 │   │   ├── HostStartupConfigurationTests.cs
 │   │   ├── McpAuthenticationTests.cs
+│   │   ├── McpHostCompositionTests.cs
 │   │   ├── MieleApiContractTests.cs
 │   │   ├── MieleMcpContractTests.cs
 │   │   ├── SystemControllerTests.cs

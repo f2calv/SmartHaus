@@ -92,8 +92,9 @@ Inspect the current composition helpers, not an old `Program.cs` snippet:
 3. Add `{Domain}McpQueryService` and optional prompts in the backend MCP surface. Delegate to the
    application query capability; use current tool authorization and approval conventions.
 4. Add a feature-gated entry in
-   `src/CasCap.Backend/Extensions/HausMcpServiceCollectionExtensions.cs`. Register exact tool
-   and prompt types; do not introduce assembly-wide tool discovery or a parallel MCP server.
+   `src/CasCap.Backend/Services/HausMcpToolCatalog.cs`. Select exact tool and prompt types;
+   `src/CasCap.App.Server/AppHost.Mcp.cs` owns registration and mapping. Do not introduce
+   assembly-wide tool discovery or a parallel MCP server.
 5. Add controller discovery through `src/CasCap.App.Server/AppHost.WebApi.cs`, gated by the feature.
 6. Keep the console host consistent only if it supports the new feature. Do not make a disabled
    feature start because another host happens to register its query facade.

@@ -135,8 +135,9 @@ The server application exposes one stateless Streamable HTTP MCP endpoint at `Ap
 Tool implementations live under [Services/Mcp](Services/Mcp), MCP-only DTOs live under
 [Models/Mcp](Models/Mcp), and reusable prompt classes remain in [Models](Models).
 
-`HausMcpServiceCollectionExtensions.GetToolSets` selects explicit tool/prompt types from enabled
-features; `AddHausMcp` registers them with `WithTools` and `WithPrompts`. The server does not scan
+[the tool catalogue](Services/HausMcpToolCatalog.cs) selects explicit tool/prompt types from enabled
+features; [AppHost MCP composition](../CasCap.App.Server/AppHost.Mcp.cs) registers them with
+`WithTools` and `WithPrompts` and maps the authorized route. The server does not scan
 the whole backend assembly, maintain an agent session or execute a model while serving MCP.
 
 | Service | Tools | Prompts | Domain |
@@ -156,7 +157,7 @@ the whole backend assembly, maintain an agent session or execute a model while s
 This table is the available SmartHaus MCP catalogue. Which tools an agent can call is selected by
 its active definition in agentizr; SmartHaus deliberately carries no agent-to-tool assignment map.
 
-`unlock_house_door` carries `[RequiresApproval]`, and `AddHausMcp` adds the signalizr
+`unlock_house_door` carries `[RequiresApproval]`, and AppHost MCP composition adds the signalizr
 `WithToolApproval()` filter. Each call posts an Approve/Deny poll to the household chat that names
 the requesting agent, and the door opens only after an accepted Approve within
 `CasCap:ToolApprovalConfig:TimeoutMs` (30 seconds by default). Only the `Comms` host can ask for
