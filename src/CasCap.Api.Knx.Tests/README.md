@@ -53,8 +53,6 @@ Tests/
     └── KnxTestClock.cs
 ```
 
-Older tests live at the project root; new leadership tests use `Tests/Unit/`.
-
 ## Prerequisites
 
 - Standard configuration with `AppConfig`, connection settings and `CasCap:KnxConfig`.

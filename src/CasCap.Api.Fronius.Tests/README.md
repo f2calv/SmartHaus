@@ -13,7 +13,7 @@ Counts are source-declared, including skipped cases; they are not observed execu
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `FroniusClientServiceTests` | 7 | 14 | `Integration` |
+| `FroniusClientServiceTests` | 7 | 14 | `Integration`, `Live` |
 | `UnitValueTests` | 1 | 2 | `Deserialization` |
 | Total | 8 | 16 | |
 
@@ -25,8 +25,10 @@ scalar `Value` and per-phase `Values` firmware payloads.
 | Test | Reason | Cases |
 | --- | --- | ---: |
 | `GetMeterRealtimeData_ReturnsData` | planned in 1.13 | 1 |
+| Remaining live cases | Live-device execution not explicitly enabled | 13 |
 
-Other live cases do not automatically skip when hardware is unavailable.
+All live cases skip before loading configuration unless `SMARTHAUS_RUN_LIVE_TESTS=true`.
+Opting in still requires a reachable configured inverter; offline DTO cases do not require it.
 
 ## Test Layout
 
@@ -55,7 +57,7 @@ dotnet test --project src/CasCap.Api.Fronius.Tests/CasCap.Api.Fronius.Tests.cspr
 ```
 
 Use the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform from the repository root. Omit the trait filter
-only when explicitly approved to access the live inverter.
+and enable `SMARTHAUS_RUN_LIVE_TESTS=true` only when explicitly approved to access the live inverter.
 
 ## Dependencies
 
