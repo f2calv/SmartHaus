@@ -72,8 +72,12 @@ The separate `MieleClientFailureTests` are self-contained unit cases: their hand
 Polly timeout and circuit-breaker exception types, without starting a host or contacting a provider.
 
 ```bash
-dotnet test --project src/CasCap.App.Server.Tests/CasCap.App.Server.Tests.csproj
+dotnet test --project src/CasCap.App.Server.Tests/CasCap.App.Server.Tests.csproj --filter-not-trait Category=Live --environment DOTNET_USE_POLLING_FILE_WATCHER=1
 ```
+
+The polling file watcher avoids exhausting filesystem watcher resources when repeatedly creating
+in-process hosts. This selection includes the offline `Integration` cases; it does not enable
+device or provider access.
 
 ## Test Layout
 

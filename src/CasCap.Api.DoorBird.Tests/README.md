@@ -15,7 +15,7 @@ responses.
 | Class | Methods | Cases | Category | Description |
 | --- | ---: | ---: | --- | --- |
 | `DoorBirdAudioCaptureTests` | 3 | 3 | Audio | Offline G.711 μ-law WAV framing, no-content, and byte-limit tests |
-| `DoorBirdClientServiceTests` | 17 | 17 | Integration | Live device info, session, MJPEG video, microphone, relay, and history tests |
+| `DoorBirdClientServiceTests` | 17 | 17 | Integration, Live | Live device info, session, MJPEG video, microphone, relay, and history tests |
 
 ## Test Layout
 
@@ -34,19 +34,20 @@ Tests/
 | --- | --- |
 | `Audio` | Credential-free audio framing and capture-policy tests |
 | `Integration` | Tests requiring a configured DoorBird device |
+| `Live` | Explicitly enabled device access |
 
 ## Skipped Tests
 
-No tests are permanently skipped. Integration tests require the prerequisites below and should be
-selected explicitly only in an environment with a configured device.
+No tests are permanently skipped. The live class skips its 17 cases before loading configuration
+unless `SMARTHAUS_RUN_LIVE_TESTS=true`. Opting in still requires the prerequisites below;
+relay, light and notification cases can change device state.
 
-The source declares 20 methods and 20 cases. Missing credentials do not automatically skip the
-live class; relay, light and notification cases can change device state.
+The source declares 20 methods and 20 cases.
 
 ## Prerequisites
 
 - A DoorBird device accessible on the local network from the test host.
-- `appsettings.json` with `AppConfig`, `ConnectionStrings`, and `CasCap:DoorBirdConfig` sections.
+- Standard test configuration with `CasCap:DoorBirdConfig` and any enabled Key Vault settings.
 - Device endpoint, username and password supplied through private local configuration, user secrets
   or environment variables, not tracked appsettings. `TestBase` also supports optional Key Vault.
 
@@ -57,7 +58,8 @@ dotnet test --project src/CasCap.Api.DoorBird.Tests/CasCap.Api.DoorBird.Tests.cs
 ```
 
 Use the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform from the repository root. This selects only
-offline audio cases. Omit the filter only with explicit approval for live-device access.
+offline audio cases. Selecting live cases also requires explicit approval and the opt-in environment
+variable; do not enable it for routine validation.
 
 ## Dependencies
 
@@ -67,7 +69,6 @@ offline audio cases. Omit the filter only with explicit approval for live-device
 | --- | --- |
 | `CasCap.Api.DoorBird` | Library under test |
 | `CasCap.Api.Azure.Auth` | Azure authentication for integration tests |
-| `CasCap.App` | Shared configuration models (`ConnectionStrings`, `AppConfig`) |
 | `CasCap.Common.Configuration` | `AddStandardConfiguration` / `AddKeyVaultConfigurationFrom` |
 | `CasCap.Common.Extensions` | Shared extension helpers |
 | `CasCap.Common.Logging` | xUnit logging integration |

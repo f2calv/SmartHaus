@@ -11,7 +11,7 @@ token acquisition or renewal, and all seven cases are currently statically skipp
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `MieleClientServiceTests` | 7 | 7 | `Integration` |
+| `MieleClientServiceTests` | 7 | 7 | `Integration`, `Live` |
 
 Counts describe source declarations, not a successful live run.
 
@@ -23,6 +23,7 @@ Counts describe source declarations, not a successful live run.
 | Requires a valid OAuth token and device ID | 5 |
 
 Supplying credentials does not remove these explicit `[Fact(Skip = ...)]` attributes.
+Excluding `Category=Live` selects no cases in this live-only project.
 
 ## Test Layout
 

@@ -14,14 +14,14 @@ Source-declared counts include skipped cases and expand inline theories; no exec
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `GroupAddressTests` | 6 | 6 | `Integration` |
-| `CemiDecodingTests` | 1 | 1 | `Integration` |
+| `GroupAddressTests` | 6 | 6 | `Integration`, `Live` |
+| `CemiDecodingTests` | 1 | 1 | `Integration`, `Live` |
 | `ChannelKnxTelegramBrokerTests` | 4 | 4 | None |
 | `KnxShutterMovementTests` | 6 | 12 | None |
 | `KnxLeadershipTests` | 11 | 18 | `Leadership` |
 | Total | 28 | 41 | |
 
-Declared trait categories are `Integration` and `Leadership`. Broker and shutter tests have no category trait.
+Declared trait categories are `Integration`, `Live` and `Leadership`. Broker and shutter tests have no category trait.
 
 Leadership cases use synthetic ETS XML, fake runners/monitor sessions and in-memory brokers. They
 verify standby behavior, routing/sharding selection, fresh ownership sessions, cancellation,
@@ -55,6 +55,9 @@ Tests/
 
 ## Prerequisites
 
+The offline unit cases require no configuration, credentials, storage or physical bus. The following
+prerequisites apply only to explicitly enabled live cases.
+
 - Standard configuration with `AppConfig`, connection settings and `CasCap:KnxConfig`.
 - Private overrides supplied through local configuration, user secrets or environment variables.
 - `knxgroupaddresses.xml` accessible via `GroupAddressXmlFilePath` in the `Test` configuration chain;
@@ -80,7 +83,6 @@ Use the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform from the repository
 | --- | --- |
 | `CasCap.Api.Knx` | Library under test |
 | `CasCap.Api.Knx.Sinks` | Sink implementations under test |
-| `CasCap.App` | Shared configuration models (`ConnectionStrings`, `AppConfig`) |
 | `CasCap.Common.Configuration` | `AddStandardConfiguration` / `AddKeyVaultConfigurationFrom` |
 | `CasCap.Common.Extensions` | Shared extension helpers |
 | `CasCap.Common.Logging` | xUnit logging integration |

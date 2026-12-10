@@ -43,8 +43,8 @@ jobs:
     with:
       version: ${{ needs.versioning.outputs.version }}
       solution-name: SmartHaus.Release.slnx
-      # TODO: Run local integrations after the in-process server fixture starts reliably.
-      dotnet-test-args: '["--filter-not-trait", "Category=Integration", "--filter-not-trait", "Category=Live", "--ignore-exit-code", "8"]'
+      #Include offline host integrations; live-only projects legitimately select no cases.
+      dotnet-test-args: '["--filter-not-trait", "Category=Live", "--ignore-exit-code", "8", "--environment", "DOTNET_USE_POLLING_FILE_WATCHER=1"]'
 
   release:
     needs: [lint, helm, versioning, build]
