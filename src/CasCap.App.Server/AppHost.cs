@@ -53,12 +53,21 @@ public static partial class AppHost
                     enabledFeatures);
             }
 
+            // Feature transport prerequisites
+            AddSignalR(builder);
+
             // Feature registration
-            var signalRHubConfig = AddFeatures(
-                builder,
-                appConfig,
-                enabledFeatures,
-                connectionMultiplexer);
+            AddFeatures(builder, enabledFeatures, appConfig);
+
+            // MCP registration
+            AddMcp(builder, enabledFeatures);
+            builder.Services.AddTrackedOperations();
+
+            // SignalR registration
+            var signalRHubConfig = AddSignalRBackplane(builder, enabledFeatures, connectionMultiplexer);
+
+            // Background feature registration
+            AddBackgroundFeatures(builder, enabledFeatures);
 
             // Web API registration
             AddWebApi(builder, enabledFeatures);

@@ -22,9 +22,18 @@ from the startup output; `/swagger` provides API documentation.
 
 `CasCap.App.Server` is the single deployable process that conditionally activates features at startup based on the `FeatureConfig.EnabledFeatures` comma-separated string. This enables the same binary to be deployed as different service profiles (e.g. KNX-only pod, full all-in-one instance).
 
-`Program.cs` is a thin entry point. Application composition is split across `AppHost.cs`,
-`AppHost.Features.cs`, `AppHost.WebApi.cs`, and `AppHost.Endpoints.cs`; configuration, logging,
-caching, and telemetry ordering remains visible in the main `AppHost.RunAsync` lifecycle.
+`Program.cs` is a thin entry point. [Feature composition](AppHost.Features.cs) owns role-gated
+integrations and background supervision; [MCP](AppHost.Mcp.cs) and [SignalR](AppHost.SignalR.cs)
+own their protocol setup. Configuration, logging, caching, and telemetry ordering remains visible
+in the main `AppHost.RunAsync` lifecycle.
+
+The hub-context baseline is registered before integration sinks even when the hub endpoint is
+disabled. Comms retains lite-mode integration prerequisites. `AddBackgroundFeatures` adds the
+supervisor after all role registrations, including the optional hub-sink worker.
+
+[MCP composition](AppHost.Mcp.cs) directly registers and maps the stateless endpoint. The backend
+[tool catalogue](../CasCap.Backend/Services/HausMcpToolCatalog.cs) supplies feature-selected tool and
+prompt sets without owning a second server or transport registration.
 
 ### Feature Flag Registration
 

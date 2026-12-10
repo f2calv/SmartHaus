@@ -1,20 +1,20 @@
-using Microsoft.Extensions.Hosting;
+using CasCap.HealthChecks;
 using Microsoft.Extensions.Hosting.Internal;
 
 namespace CasCap.Tests;
 
-/// <summary>
-/// Base class for KNX integration tests providing shared DI container setup.
-/// </summary>
 public abstract class TestBase : IAsyncDisposable
 {
     protected ITestOutputHelper _output;
-    protected ServiceProvider _serviceProvider;
-    protected KnxGroupAddressLookupService _knxGroupAddressLookupSvc;
+    protected FroniusClientService svc;
+
+    private readonly ServiceProvider _serviceProvider;
     private readonly ConfigurationManager _configuration = new();
 
     protected TestBase(ITestOutputHelper output)
     {
+        Assert.SkipUnless(Environment.GetEnvironmentVariable("SMARTHAUS_RUN_LIVE_TESTS") == "true",
+            "Set SMARTHAUS_RUN_LIVE_TESTS=true only for approved hardware.");
         _output = output;
 
         var configuration = _configuration.AddDeviceTestConfiguration(typeof(TestBase).Assembly);
@@ -24,14 +24,27 @@ public abstract class TestBase : IAsyncDisposable
             .AddSingleton<IConfiguration>(configuration)
             .AddXUnitLogging(output);
 
-        services.AddKnx(configuration);
+        var config = configuration.GetCasCapConfiguration<FroniusConfig>();
+
+        //add services
+        //services.AddFronius(configuration);
+
+        //named HttpClient is shared between the client and the healthcheck
+        services.AddHttpClient(nameof(FroniusSymoConnectionHealthCheck), (s, client) =>
+        {
+            client.BaseAddress = new Uri(config.BaseAddress);
+        })
+        .SetHandlerLifetime(Timeout.InfiniteTimeSpan)
+        //.AddPolicyHandler((provider, _) => GetStandardRetryPolicy(provider))
+        ;
+        services.AddSingleton<FroniusClientService>();
 
         IHostEnvironment env = new HostingEnvironment { EnvironmentName = Environments.Development };
         services.AddSingleton(env);
 
         //assign services to be tested
         _serviceProvider = services.BuildServiceProvider();
-        _knxGroupAddressLookupSvc = _serviceProvider.GetRequiredService<KnxGroupAddressLookupService>();
+        svc = _serviceProvider.GetRequiredService<FroniusClientService>();
     }
 
     /// <inheritdoc/>

@@ -1,11 +1,9 @@
-using ModelContextProtocol.AspNetCore;
-
-namespace CasCap.Extensions;
+namespace CasCap.Services;
 
 /// <summary>
-/// Registers the MCP server with only the tool and prompt types whose features are enabled.
+/// Selects the MCP tool and prompt sets supported by each application feature.
 /// </summary>
-public static class HausMcpServiceCollectionExtensions
+public static class HausMcpToolCatalog
 {
     private static readonly HausMcpToolSet[] ToolSets =
     [
@@ -46,25 +44,4 @@ public static class HausMcpServiceCollectionExtensions
     public static IReadOnlyList<HausMcpToolSet> GetToolSets(IReadOnlySet<string> enabledFeatures) =>
         [.. ToolSets.Where(set => set.Features.Any(enabledFeatures.Contains))];
 
-    /// <summary>
-    /// Registers the stateless MCP server, exposing only the tools and prompts of enabled features.
-    /// </summary>
-    /// <remarks>
-    /// Tools marked <see cref="RequiresApprovalAttribute"/> wait for approval in the chat group. Only a
-    /// <c>Comms</c> host can ask for it; any other host refuses those tools rather than running them.
-    /// </remarks>
-    /// <param name="services">The service collection.</param>
-    /// <param name="enabledFeatures">The features enabled for this deployment.</param>
-    public static void AddHausMcp(this IServiceCollection services, IReadOnlySet<string> enabledFeatures)
-    {
-        var toolSets = GetToolSets(enabledFeatures);
-        foreach (var toolSet in toolSets)
-            toolSet.Register(services);
-
-        services.AddMcpServer()
-            .WithHttpTransport(options => options.SessionMode = HttpServerSessionMode.Stateless)
-            .WithTools(toolSets.Select(set => set.ToolType))
-            .WithPrompts(toolSets.SelectMany(set => set.PromptTypes))
-            .WithToolApproval();
-    }
 }

@@ -43,7 +43,8 @@ jobs:
     with:
       version: ${{ needs.versioning.outputs.version }}
       solution-name: SmartHaus.Release.slnx
-      dotnet-test-args: '["--filter-not-trait", "Category=Integration", "--ignore-exit-code", "8"]'
+      #Include offline host integrations; live-only projects legitimately select no cases.
+      dotnet-test-args: '["--filter-not-trait", "Category=Live", "--ignore-exit-code", "8", "--environment", "DOTNET_USE_POLLING_FILE_WATCHER=1"]'
 
   release:
     needs: [lint, helm, versioning, build]

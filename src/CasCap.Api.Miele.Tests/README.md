@@ -11,7 +11,7 @@ token acquisition or renewal, and all seven cases are currently statically skipp
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `MieleClientServiceTests` | 7 | 7 | `Integration` |
+| `MieleClientServiceTests` | 7 | 7 | `Integration`, `Live` |
 
 Counts describe source declarations, not a successful live run.
 
@@ -23,23 +23,21 @@ Counts describe source declarations, not a successful live run.
 | Requires a valid OAuth token and device ID | 5 |
 
 Supplying credentials does not remove these explicit `[Fact(Skip = ...)]` attributes.
+Excluding `Category=Live` selects no cases in this live-only project.
 
 ## Test Layout
 
 ```text
-CasCap.Api.Miele.Tests/
-├── MieleClientServiceTests.cs
-└── TestBase.cs
+Tests/
+└── Integration/
+    └── MieleClientServiceTests.cs
 ```
-
-Tests currently live at the project root rather than under `Tests/`.
 
 ## Prerequisites
 
 - A Miele account with at least one registered appliance.
 - Standard configuration with `CasCap:MieleConfig:OAuthToken` and the required sink options.
 - Credentials supplied by local/user-secret/environment providers, never tracked JSON.
-- `TestBase` loads standard configuration and optional Key Vault through `AzureAuthConfig`.
 
 ## Running the tests
 

@@ -14,14 +14,14 @@ Source-declared counts include skipped cases and expand inline theories; no exec
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `GroupAddressTests` | 6 | 6 | `Integration` |
-| `CemiDecodingTests` | 1 | 1 | `Integration` |
+| `GroupAddressTests` | 6 | 6 | `Integration`, `Live` |
+| `CemiDecodingTests` | 1 | 1 | `Integration`, `Live` |
 | `ChannelKnxTelegramBrokerTests` | 4 | 4 | None |
 | `KnxShutterMovementTests` | 6 | 12 | None |
 | `KnxLeadershipTests` | 11 | 18 | `Leadership` |
 | Total | 28 | 41 | |
 
-Declared trait categories are `Integration` and `Leadership`. Broker and shutter tests have no category trait.
+Declared trait categories are `Integration`, `Live` and `Leadership`. Broker and shutter tests have no category trait.
 
 Leadership cases use synthetic ETS XML, fake runners/monitor sessions and in-memory brokers. They
 verify standby behavior, routing/sharding selection, fresh ownership sessions, cancellation,
@@ -36,26 +36,27 @@ interfaces, send physical telegrams, exercise Falcon disposal bounds or prove li
 | --- | --- | ---: |
 | `GroupAddressTests.ParseGroupAddressInt` | unfinished | 1 |
 
-Other integration cases do not automatically skip when configuration or storage is missing.
+Live cases skip unless `SMARTHAUS_RUN_LIVE_TESTS=true`; opting in still requires the applicable configuration and storage.
 
 ## Test Layout
 
 ```text
-CasCap.Api.Knx.Tests/
-├── ChannelKnxTelegramBrokerTests.cs
-├── CemiDecodingTests.cs
-├── GroupAddressTests.cs
-├── KnxShutterMovementTests.cs
-├── TestBase.cs
-└── Tests/
-    └── Unit/
-        ├── KnxLeadershipTests.cs
-        └── KnxTestClock.cs
+Tests/
+├── Integration/
+│   ├── CemiDecodingTests.cs
+│   ├── GroupAddressTests.cs
+│   └── TestBase.cs
+└── Unit/
+    ├── ChannelKnxTelegramBrokerTests.cs
+    ├── KnxLeadershipTests.cs
+    ├── KnxShutterMovementTests.cs
+    └── KnxTestClock.cs
 ```
 
-Older tests live at the project root; new leadership tests use `Tests/Unit/`.
-
 ## Prerequisites
+
+The offline unit cases require no configuration, credentials, storage or physical bus. The following
+prerequisites apply only to explicitly enabled live cases.
 
 - Standard configuration with `AppConfig`, connection settings and `CasCap:KnxConfig`.
 - Private overrides supplied through local configuration, user secrets or environment variables.
@@ -68,11 +69,11 @@ Older tests live at the project root; new leadership tests use `Tests/Unit/`.
 
 ```bash
 # Offline broker and shutter cases
-dotnet test --project src/CasCap.Api.Knx.Tests/CasCap.Api.Knx.Tests.csproj -c Debug --filter-not-trait "Category=Integration"
+dotnet test --project src/CasCap.Api.Knx.Tests/CasCap.Api.Knx.Tests.csproj -c Debug --filter-not-trait Category=Live
 ```
 
-Use the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform from the repository root. Remove the filter
-only with approval and the required ETS/storage setup.
+Use the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform from the repository root. Select
+`Category=Live` and opt in only with approval and the required ETS/storage setup.
 
 ## Dependencies
 
@@ -82,7 +83,6 @@ only with approval and the required ETS/storage setup.
 | --- | --- |
 | `CasCap.Api.Knx` | Library under test |
 | `CasCap.Api.Knx.Sinks` | Sink implementations under test |
-| `CasCap.App` | Shared configuration models (`ConnectionStrings`, `AppConfig`) |
 | `CasCap.Common.Configuration` | `AddStandardConfiguration` / `AddKeyVaultConfigurationFrom` |
 | `CasCap.Common.Extensions` | Shared extension helpers |
 | `CasCap.Common.Logging` | xUnit logging integration |

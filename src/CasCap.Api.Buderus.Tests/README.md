@@ -12,9 +12,9 @@ Counts are source-declared, including skipped cases; tests have not been execute
 
 | Class | Methods | Expanded cases | Categories |
 | --- | ---: | ---: | --- |
-| `BuderusKm200ClientServiceTests` | 12 | 14 | `Integration` |
+| `BuderusKm200ClientServiceTests` | 12 | 14 | `Integration`, `Live` |
 
-The invalid-path theory has three inline cases. All methods carry the class-level `Integration`
+The invalid-path theory has three inline cases. All methods carry the class-level `Integration` and `Live`
 trait, including validation-only cases.
 
 ## Skipped Tests
@@ -22,19 +22,20 @@ trait, including validation-only cases.
 | Reason | Methods / cases |
 | --- | --- |
 | Requires a reachable Buderus KM200 device — changes live settings | 2 / 2 |
+| Live-device execution not explicitly enabled | 10 / 12 |
 
-The remaining integration tests are not automatically skipped when credentials are absent.
-`SetDataPoint_DhwOperationMode_Roundtrip` is active and changes a live setting.
+All live cases skip before loading configuration unless `SMARTHAUS_RUN_LIVE_TESTS=true`.
+Opting in still requires the configured device and credentials.
+`SetDataPoint_DhwOperationMode_Roundtrip` changes a live setting when explicitly enabled.
 
 ## Test Layout
 
 ```text
-CasCap.Api.Buderus.Tests/
-├── BuderusKm200ClientServiceTests.cs
-└── TestBase.cs
+Tests/
+└── Integration/
+    ├── BuderusKm200ClientServiceTests.cs
+    └── TestBase.cs
 ```
-
-This project currently keeps its tests at the project root rather than under `Tests/`.
 
 ## Prerequisites
 
@@ -52,7 +53,8 @@ dotnet test --project src/CasCap.Api.Buderus.Tests/CasCap.Api.Buderus.Tests.cspr
 ```
 
 Run from the repository root using the .NET 11 SDK, xUnit v3 and Microsoft.Testing.Platform.
-Run only with explicit approval to access and modify the configured device.
+Enable `SMARTHAUS_RUN_LIVE_TESTS=true` only with explicit approval to access and modify the
+configured device.
 
 ## Dependencies
 

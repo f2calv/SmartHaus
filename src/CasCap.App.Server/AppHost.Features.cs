@@ -1,118 +1,161 @@
 using CasCap.Constants;
-using StackExchange.Redis;
 
 namespace CasCap;
 
 public static partial class AppHost
 {
-    private static SignalRHubConfig? AddFeatures(
+    private static void AddFeatures(
         WebApplicationBuilder builder,
-        AppConfig appConfig,
-        IReadOnlySet<string> enabledFeatures,
-        IConnectionMultiplexer connectionMultiplexer)
+        HashSet<string> enabledFeatures,
+        AppConfig appConfig
+    )
     {
-        // Register SignalR services unconditionally so IHubContext<> is always resolvable for
-        // HausHub sinks discovered during assembly scanning (e.g. BuderusSinkSignalRService).
-        // The hub endpoint mapping and Redis backplane are configured later when SignalRHub is enabled.
-        builder.Services.AddSignalR();
+        AddBuderus(builder, enabledFeatures);
+        AddSicce(builder, enabledFeatures);
+        AddWiz(builder, enabledFeatures);
+        AddEdgeHardware(builder, enabledFeatures);
+        AddDoorBird(builder, enabledFeatures, appConfig);
+        AddDDns(builder, enabledFeatures);
+        AddKnx(builder, enabledFeatures);
+        AddFronius(builder, enabledFeatures);
+        AddShelly(builder, enabledFeatures);
+        AddUbiquiti(builder, enabledFeatures);
+        AddMiele(builder, enabledFeatures);
+        AddComms(builder, enabledFeatures);
+    }
 
-        if (enabledFeatures.Contains(FeatureNames.Buderus) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddBuderusWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Buderus),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+    private static void AddBackgroundFeatures(
+        WebApplicationBuilder builder,
+        HashSet<string> enabledFeatures
+    ) =>
+        builder.Services.AddFeatureFlagService(enabledFeatures);
 
-        if (enabledFeatures.Contains(FeatureNames.Sicce))
-            builder.Services.AddSicceWithExtraSinks(builder.Configuration,
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    private static void AddBuderus(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Buderus) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
-        if (enabledFeatures.Contains(FeatureNames.Wiz) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddWizWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Wiz),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+        builder.Services.AddBuderusWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Buderus),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
+
+    private static void AddSicce(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Sicce))
+            return;
+
+        builder.Services.AddSicceWithExtraSinks(builder.Configuration,
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
+
+    private static void AddWiz(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Wiz) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
+
+        builder.Services.AddWizWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Wiz),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
+
+    private static void AddEdgeHardware(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.EdgeHardware) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
         if (enabledFeatures.Contains(FeatureNames.EdgeHardware))
             builder.Services.AddEdgeHardwarePi(builder.Configuration);
 
-        if (enabledFeatures.Contains(FeatureNames.EdgeHardware) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddEdgeHardwareWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.EdgeHardware),
-                cpuEnabled: enabledFeatures.Contains(FeatureNames.EdgeHardware),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+        builder.Services.AddEdgeHardwareWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.EdgeHardware),
+            cpuEnabled: enabledFeatures.Contains(FeatureNames.EdgeHardware),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
 
-        if (enabledFeatures.Contains(FeatureNames.DoorBird) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddMediaStreamSink();
-            builder.Services.AddCameraClipCapture(
-                runWorker: enabledFeatures.Contains(FeatureNames.DoorBird));
-            builder.Services.AddDoorBirdWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.DoorBird),
-                tokenCredential: appConfig.TokenCredential,
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+    private static void AddDoorBird(
+        WebApplicationBuilder builder,
+        HashSet<string> enabledFeatures,
+        AppConfig appConfig
+    )
+    {
+        if (!enabledFeatures.Contains(FeatureNames.DoorBird) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
-        if (enabledFeatures.Contains(FeatureNames.DDns))
-            builder.Services.AddDDns(builder.Configuration);
+        builder.Services.AddMediaStreamSink();
+        builder.Services.AddCameraClipCapture(
+            runWorker: enabledFeatures.Contains(FeatureNames.DoorBird));
+        builder.Services.AddDoorBirdWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.DoorBird),
+            tokenCredential: appConfig.TokenCredential,
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
 
-        if (enabledFeatures.Contains(FeatureNames.Knx) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddKnxWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Knx),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+    private static void AddDDns(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.DDns))
+            return;
 
-        if (enabledFeatures.Contains(FeatureNames.Fronius) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddFroniusWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Fronius),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+        builder.Services.AddDDns(builder.Configuration);
+    }
 
-        if (enabledFeatures.Contains(FeatureNames.Shelly) || enabledFeatures.Contains(FeatureNames.Comms))
-        {
-            builder.Services.AddShellyWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Shelly),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+    private static void AddKnx(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Knx) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
-        if (enabledFeatures.Contains(FeatureNames.Ubiquiti))
-        {
-            builder.Services.AddMediaStreamSink();
-            builder.Services.AddCameraClipCapture();
-            builder.Services.AddUbiquitiWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Ubiquiti),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+        builder.Services.AddKnxWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Knx),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
 
-        if (enabledFeatures.Contains(FeatureNames.Miele))
-        {
-            builder.Services.AddMieleWithExtraSinks(builder.Configuration,
-                lite: !enabledFeatures.Contains(FeatureNames.Miele),
-                additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
-        }
+    private static void AddFronius(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Fronius) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
-        if (enabledFeatures.Contains(FeatureNames.Comms))
-            builder.AddComms();
+        builder.Services.AddFroniusWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Fronius),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
 
-        builder.Services.AddHausMcp(enabledFeatures);
-        builder.Services.AddTrackedOperations();
-        builder.Services.AddFeatureFlagService(enabledFeatures);
+    private static void AddShelly(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Shelly) && !enabledFeatures.Contains(FeatureNames.Comms))
+            return;
 
-        if (!enabledFeatures.Contains(FeatureNames.SignalRHub))
-            return null;
+        builder.Services.AddShellyWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Shelly),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
 
-        var signalRHubConfig = builder.Services.AddSignalRHub(builder.Configuration);
-        builder.Services.AddSignalR()
-            .AddStackExchangeRedis(connectionMultiplexer.Configuration, options =>
-            {
-                options.Configuration.ChannelPrefix = RedisChannel.Literal(FeatureNames.SignalRHub);
-            });
+    private static void AddUbiquiti(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Ubiquiti))
+            return;
 
-        return signalRHubConfig;
+        builder.Services.AddMediaStreamSink();
+        builder.Services.AddCameraClipCapture();
+        builder.Services.AddUbiquitiWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Ubiquiti),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
+
+    private static void AddMiele(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Miele))
+            return;
+
+        builder.Services.AddMieleWithExtraSinks(builder.Configuration,
+            lite: !enabledFeatures.Contains(FeatureNames.Miele),
+            additionalSinkAssemblies: [typeof(HausServiceCollectionExtensions).Assembly]);
+    }
+
+    private static void AddComms(WebApplicationBuilder builder, HashSet<string> enabledFeatures)
+    {
+        if (!enabledFeatures.Contains(FeatureNames.Comms))
+            return;
+
+        builder.AddComms();
     }
 }

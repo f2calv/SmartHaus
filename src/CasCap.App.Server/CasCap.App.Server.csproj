@@ -7,6 +7,10 @@
   <Import Project="..\CasCap.App.Host.props" />
 
   <ItemGroup>
+    <InternalsVisibleTo Include="CasCap.App.Server.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Asp.Versioning.Mvc.ApiExplorer" />
     <PackageReference Include="AspNetCore.HealthChecks.Azure.Data.Tables" />
     <PackageReference Include="AspNetCore.HealthChecks.Azure.Storage.Blobs" />
