@@ -29,9 +29,11 @@ public sealed class McpHostCompositionTests
         using var http = app.GetTestClient();
         http.DefaultRequestHeaders.Authorization = BasicHeader();
         http.DefaultRequestHeaders.Add("Origin", "https://browser.example.com");
+        var baseAddress = http.BaseAddress;
+        Assert.NotNull(baseAddress);
         var transport = new HttpClientTransport(new HttpClientTransportOptions
         {
-            Endpoint = new Uri(http.BaseAddress!, "/mcp"),
+            Endpoint = new Uri(baseAddress, "/mcp"),
             TransportMode = HttpTransportMode.StreamableHttp,
         }, http, loggerFactory: null, ownsHttpClient: false);
         await using var client = await McpClient.CreateAsync(transport, cancellationToken: TestContext.Current.CancellationToken);
@@ -76,7 +78,8 @@ public sealed class McpHostCompositionTests
     }
 
     private static AuthenticationHeaderValue BasicHeader() =>
-        new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes("synthetic:synthetic")));
+        new("Basic", Convert.ToBase64String(Encoding.UTF8.GetBytes(
+            $"{CasCapAppWebApplicationFactory.TestUsername}:{CasCapAppWebApplicationFactory.TestPassword}")));
 
     private static async Task<(WebApplication App, MieleHttpHandler Provider)> StartHost(string feature)
     {
@@ -91,7 +94,11 @@ public sealed class McpHostCompositionTests
         });
         builder.Logging.ClearProviders();
         builder.WebHost.UseTestServer();
-        builder.Services.AddSingleton(Options.Create(new ApiAuthConfig { Username = "synthetic", Password = "synthetic" }));
+        builder.Services.AddSingleton(Options.Create(new ApiAuthConfig
+        {
+            Username = CasCapAppWebApplicationFactory.TestUsername,
+            Password = CasCapAppWebApplicationFactory.TestPassword,
+        }));
         builder.Services.AddAuthentication(BasicAuthenticationHandler.SchemeName)
             .AddScheme<AuthenticationSchemeOptions, BasicAuthenticationHandler>(BasicAuthenticationHandler.SchemeName, null);
         builder.Services.AddAuthorization();
