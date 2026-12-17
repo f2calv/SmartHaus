@@ -16,7 +16,7 @@ dashboards:
 image: &image
   repository: nginx
   pullPolicy: IfNotPresent
-  tag: "1.31.10"
+  tag: "1.31.11"
 
 _shared: &shared
   image: *image
