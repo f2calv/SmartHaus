@@ -22,10 +22,12 @@ Host endpoint and application-bootstrap coverage lives in
 | `CameraClipQueueTests` | 7 | 7 | CameraClips | Verifies privacy filtering, mappings, cooldown, and bounded admission |
 | `MediaBgServiceTests` | 1 | 3 | Media | Verifies stateless Agent Runtime requests for image, audio, and document events |
 | `LiteSinkRegistrationTests` | 1 | 9 | Sinks | Asserts Redis sink selection and Azure Tables exclusion for nine lite registrations |
+| `SinkRedisSnapshotTests` | 1 | 4 | Sinks | Lists silent and new devices from the Redis index with one scan per process |
+| `MediaStreamSinkServiceTests` | 1 | 1 | Media | Appends media events with the configured stream length limit |
 | `HausMcpToolSetTests` | 8 | 20 | Mcp | Feature-dependent MCP tool selection and the door-unlock approval gate |
 | `ShutterTargetValidationTests` | 3 | 3 | Knx | Shutter target bounds |
 | `GpioControllerFactoryTests` | 4 | 4 | Gpio | GPIO chip selection using synthetic descriptors, without hardware |
-| Total | 33 | 67 | | Source-declared cases, including theories |
+| Total | 35 | 72 | | Source-declared cases, including theories |
 
 ## Trait Categories
 
@@ -34,8 +36,8 @@ Host endpoint and application-bootstrap coverage lives in
 | `McpPrompts` | MCP prompt contract checks |
 | `Knx` | KNX contact and door-lock summaries |
 | `CameraClips` | Camera event-to-clip admission and privacy policy |
-| `Media` | Media-event translation into remote Agent Runtime requests |
-| `Sinks` | Event-sink selection for lite registration |
+| `Media` | Media-event stream writes and translation into remote Agent Runtime requests |
+| `Sinks` | Event-sink selection for lite registration and Redis snapshot listing |
 | `Mcp` | Feature-dependent MCP tool registration |
 | `Gpio` | Native chip selection with synthetic descriptors; no GPIO hardware |
 

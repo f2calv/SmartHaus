@@ -386,6 +386,7 @@ session; a monitor group is not a general-purpose log destination.
 | `CasCap:MediaConfig` | `ImageCacheKeyPrefix` | `"security:image"` | Redis media-cache key prefix |
 | `CasCap:MediaConfig` | `ImageCacheTtlMs` | `300000` | Cached-media lifetime |
 | `CasCap:MediaConfig` | `StreamKey` | `"media:stream:events"` | Media Redis Stream key |
+| `CasCap:MediaConfig` | `StreamMaxLength` | `10000` | Approximate entries kept; each write trims older ones, read or not |
 | `CasCap:MediaConfig` | `ConsumerGroup` | `"media:processors"` | Redis consumer group |
 | `CasCap:MediaConfig` | `ConsumerName` | Machine and application name | Per-process consumer identity |
 | `CasCap:MediaConfig` | `ConsumerGroupStartId` | `"0"` | Initial group position |

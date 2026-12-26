@@ -33,6 +33,14 @@ public sealed record MediaConfig : IAppConfig
     [Required, MinLength(1)]
     public string StreamKey { get; init; } = "media:stream:events";
 
+    /// <summary>Approximate maximum number of entries kept in <see cref="StreamKey"/>; older entries are trimmed on write.</summary>
+    /// <remarks>
+    /// Defaults to <c>10000</c>. Trimming also removes entries no consumer has read, so keep it well above
+    /// the largest expected backlog. Used by <see cref="CasCap.Services.MediaStreamSinkService"/>.
+    /// </remarks>
+    [Range(1, int.MaxValue)]
+    public int StreamMaxLength { get; init; } = 10_000;
+
     /// <summary>Redis consumer group name used to consume the media analysis stream.</summary>
     /// <remarks>Defaults to <c>"media:processors"</c>. Used by <see cref="CasCap.Services.MediaBgService"/>.</remarks>
     [Required, MinLength(1)]

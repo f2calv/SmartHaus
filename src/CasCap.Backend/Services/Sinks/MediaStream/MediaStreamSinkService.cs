@@ -40,7 +40,8 @@ public sealed class MediaStreamSinkService(ILogger<MediaStreamSinkService> logge
             fields = [.. fields, new(nameof(MediaEvent.Metadata), @event.Metadata)];
 
         var streamKey = mediaConfig.Value.StreamKey;
-        var entryId = await _db.StreamAddAsync(streamKey, fields);
+        var entryId = await _db.StreamAddAsync(streamKey, fields,
+            maxLength: mediaConfig.Value.StreamMaxLength, useApproximateMaxLength: true);
         logger.LogDebug("{ClassName} wrote event {EntryId} from {Source} to stream {StreamKey}",
             nameof(MediaStreamSinkService), entryId, @event.Source, streamKey);
     }
