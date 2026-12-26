@@ -19,6 +19,8 @@ public sealed partial class EdgeHardwareSinkRedisService(
     private readonly string? _snapshotValues = edgeHardwareConfig.Value.Sinks.AvailableSinks.GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SnapshotValues);
     private readonly string? _seriesValues = edgeHardwareConfig.Value.Sinks.AvailableSinks.GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SeriesValues);
 
+    private readonly RedisSnapshotIndex _snapshotIndex = new(remoteCache);
+
     /// <inheritdoc/>
     public async Task WriteEvent(EdgeHardwareEvent @event, CancellationToken cancellationToken = default)
     {
@@ -51,6 +53,7 @@ public sealed partial class EdgeHardwareSinkRedisService(
 
         var snapshotKey = $"{_snapshotValues}:{@event.NodeName}";
         await remoteCache.Db.HashSetAsync(snapshotKey, entries.ToArray(), flags: CommandFlags.FireAndForget);
+        await _snapshotIndex.AddAsync(_snapshotValues, snapshotKey);
 
         // Store line item in sorted set per day
         var lineItemKey = $"{_seriesValues}:{@event.TimestampUtc:yyMMdd}";
@@ -65,13 +68,8 @@ public sealed partial class EdgeHardwareSinkRedisService(
             return [];
 
         var snapshots = new List<EdgeHardwareSnapshot>();
-        var pattern = $"{_snapshotValues}:*";
-        await foreach (var key in remoteCache.Server.KeysAsync(database: remoteCache.Db.Database, pattern: pattern))
+        foreach (var entries in await _snapshotIndex.GetSnapshotsAsync(_snapshotValues))
         {
-            var entries = await remoteCache.Db.HashGetAllAsync(key);
-            if (entries.Length == 0)
-                continue;
-
             var dict = entries.ToDictionary(e => e.Name.ToString(), e => e.Value.ToString());
             snapshots.Add(new EdgeHardwareSnapshot
             {

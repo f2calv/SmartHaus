@@ -45,6 +45,9 @@ state changes. Discovery ignores MAC/RSSI-only changes when deciding whether to 
 }
 ```
 
+Each snapshot key is also recorded in the `{SnapshotValues}-index` set, so listing reads that set instead of
+scanning Redis. The first listing in each process scans once to index existing keys.
+
 To add Azure persistence, enable `AzureTables`, set `WizConfig.AzureTableStorageConnectionString`
 and configure authentication. Before discovery begins, the sink asynchronously creates its line-item
 and snapshot tables if missing. The configured identity must have permission to create and write

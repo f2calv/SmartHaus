@@ -47,6 +47,9 @@ runner. `lite: true` omits monitoring and Azure Tables, retaining Redis-backed q
 `SnapshotValues` is the prefix of per-device hashes; `SeriesValues` prefixes daily sorted sets.
 This fragment does not replace the required cloud credentials and device array.
 
+Each snapshot key is also recorded in the `{SnapshotValues}-index` set, so listing reads that set instead of
+scanning Redis. The first listing in each process scans once to index existing keys.
+
 ## Services
 
 | Service | Description |

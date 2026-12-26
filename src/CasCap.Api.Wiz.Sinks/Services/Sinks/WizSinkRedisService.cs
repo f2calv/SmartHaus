@@ -17,6 +17,8 @@ public sealed partial class WizSinkRedisService(ILogger<WizSinkRedisService> log
     private readonly string? _seriesValues = wizConfig.Value.Sinks.AvailableSinks
         .GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SeriesValues);
 
+    private readonly RedisSnapshotIndex _snapshotIndex = new(remoteCache);
+
     /// <inheritdoc/>
     public async Task WriteEvent(WizEvent @event, CancellationToken cancellationToken = default)
     {
@@ -40,6 +42,7 @@ public sealed partial class WizSinkRedisService(ILogger<WizSinkRedisService> log
             if (@event.Temp is not null) entries.Add(new(nameof(@event.Temp), @event.Temp.Value));
             if (@event.Rssi is not null) entries.Add(new(nameof(@event.Rssi), @event.Rssi.Value));
             await db.HashSetAsync(key, entries.ToArray(), CommandFlags.FireAndForget);
+            await _snapshotIndex.AddAsync(_snapshotValues, key);
         }
 
         // Series: sorted set per day
@@ -59,11 +62,8 @@ public sealed partial class WizSinkRedisService(ILogger<WizSinkRedisService> log
             return [];
 
         var snapshots = new List<WizSnapshot>();
-        var server = remoteCache.Db.Multiplexer.GetServer(remoteCache.Db.Multiplexer.GetEndPoints()[0]);
-        await foreach (var key in server.KeysAsync(pattern: $"{_snapshotValues}:*"))
+        foreach (var hash in await _snapshotIndex.GetSnapshotsAsync(_snapshotValues))
         {
-            var hash = await remoteCache.Db.HashGetAllAsync(key);
-            if (hash.Length == 0) continue;
             var dict = hash.ToDictionary(h => h.Name.ToString(), h => h.Value);
             snapshots.Add(new WizSnapshot
             {

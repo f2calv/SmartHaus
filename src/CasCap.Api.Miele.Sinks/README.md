@@ -47,6 +47,9 @@ Merge this sink fragment with the core OAuth settings:
 }
 ```
 
+Each snapshot key is also recorded in the `{SnapshotValues}-index` set, so listing reads that set instead of
+scanning Redis. The first listing in each process scans once to index existing keys.
+
 For Azure persistence, also enable `AzureTables` and configure
 `MieleConfig.AzureTableStorageConnectionString` and authentication.
 

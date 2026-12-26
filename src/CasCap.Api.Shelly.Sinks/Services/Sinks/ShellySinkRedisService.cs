@@ -21,6 +21,8 @@ public sealed partial class ShellySinkRedisService(
     private readonly string? _summaryValues = shellyConfig.Value.Sinks.AvailableSinks.GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SnapshotValues);
     private readonly string? _seriesValues = shellyConfig.Value.Sinks.AvailableSinks.GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SeriesValues);
 
+    private readonly RedisSnapshotIndex _snapshotIndex = new(remoteCache);
+
     /// <inheritdoc/>
     public async Task WriteEvent(ShellyEvent @event, CancellationToken cancellationToken = default)
     {
@@ -43,6 +45,7 @@ public sealed partial class ShellySinkRedisService(
                 new HashEntry(nameof(ShellySnapshotEntity.ReadingUtc), @event.TimestampUtc.Ticks.ToString()),
             ],
             flags: CommandFlags.FireAndForget);
+        await _snapshotIndex.AddAsync(_summaryValues, snapshotKey);
 
         // Store line item in sorted set per day
         var lineItemKey = $"{_seriesValues}:{@event.TimestampUtc:yyMMdd}";
@@ -60,13 +63,8 @@ public sealed partial class ShellySinkRedisService(
             return [];
 
         var snapshots = new List<ShellySnapshot>();
-        var pattern = $"{_summaryValues}:*";
-        await foreach (var key in remoteCache.Server.KeysAsync(database: remoteCache.Db.Database, pattern: pattern))
+        foreach (var entries in await _snapshotIndex.GetSnapshotsAsync(_summaryValues))
         {
-            var entries = await remoteCache.Db.HashGetAllAsync(key);
-            if (entries.Length == 0)
-                continue;
-
             var dict = entries.ToDictionary(e => e.Name.ToString(), e => e.Value.ToString());
             snapshots.Add(new ShellySnapshot
             {

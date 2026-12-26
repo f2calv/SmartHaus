@@ -17,6 +17,8 @@ public sealed partial class MieleSinkRedisService(ILogger<MieleSinkRedisService>
     private readonly string? _seriesValues = mieleConfig.Value.Sinks.AvailableSinks
         .GetValueOrDefault("Redis")?.GetSetting(SinkSettingKeys.SeriesValues);
 
+    private readonly RedisSnapshotIndex _snapshotIndex = new(remoteCache);
+
     /// <inheritdoc/>
     public async Task WriteEvent(MieleEvent @event, CancellationToken cancellationToken = default)
     {
@@ -37,6 +39,7 @@ public sealed partial class MieleSinkRedisService(ILogger<MieleSinkRedisService>
             if (@event.ProgramId is not null) entries.Add(new(nameof(@event.ProgramId), @event.ProgramId.Value));
             if (@event.ErrorCode is not null) entries.Add(new(nameof(@event.ErrorCode), @event.ErrorCode.Value));
             await db.HashSetAsync(key, entries.ToArray(), CommandFlags.FireAndForget);
+            await _snapshotIndex.AddAsync(_snapshotValues, key);
         }
 
         if (_seriesValues is not null)
@@ -55,11 +58,8 @@ public sealed partial class MieleSinkRedisService(ILogger<MieleSinkRedisService>
             return [];
 
         var snapshots = new List<MieleSnapshot>();
-        var server = remoteCache.Db.Multiplexer.GetServer(remoteCache.Db.Multiplexer.GetEndPoints()[0]);
-        await foreach (var key in server.KeysAsync(pattern: $"{_snapshotValues}:*"))
+        foreach (var hash in await _snapshotIndex.GetSnapshotsAsync(_snapshotValues))
         {
-            var hash = await remoteCache.Db.HashGetAllAsync(key);
-            if (hash.Length == 0) continue;
             var dict = hash.ToDictionary(h => h.Name.ToString(), h => h.Value);
             snapshots.Add(new MieleSnapshot
             {

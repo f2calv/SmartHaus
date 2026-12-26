@@ -46,6 +46,9 @@ Merge this fragment with the [hardware configuration](../CasCap.Api.EdgeHardware
 }
 ```
 
+Each snapshot key is also recorded in the `{SnapshotValues}-index` set, so listing reads that set instead of
+scanning Redis. The first listing in each process scans once to index existing keys.
+
 To add Azure persistence, enable `AzureTables` and provide the core configuration's storage
 endpoint and credentials. This fragment does not replace required core options.
 
